@@ -1,0 +1,206 @@
+<div class="calendar-container">
+  <div class="tab-navigation">
+    <button
+      class="tab-button"
+      [class.active-tab]="selectedTab === 'planned'"
+      (click)="switchTab('planned')"
+    >
+      Planned
+    </button>
+    <button
+      class="tab-button"
+      [class.active-tab]="selectedTab === 'actual'"
+      (click)="switchTab('actual')"
+    >
+      Actual
+    </button>
+  </div>
+  <div class="calendar-header">
+    <button class="nav-button" (click)="prevMonth()">
+      <span>&#8249;</span>
+    </button>
+    <div class="month-label">{{ currentDate | date : 'MMMM yyyy' }}</div>
+    <button class="nav-button" (click)="nextMonth()">
+      <span>&#8250;</span>
+    </button>
+  </div>
+  <div class="toggle-holiday-container">
+    <button class="holiday-button" (click)="toggleHolidayMode()">
+      {{ holidayMode ? 'Cancel Marking Holidays' : 'Mark Holidays' }}
+    </button>
+  </div>
+  <div class="calendar-grid">
+    <div
+      class="calendar-day-name"
+      *ngFor="let day of ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']"
+    >
+      {{ day }}
+    </div>
+    <div class="calendar-day" *ngFor="let week of weeks">
+      <div
+        class="calendar-cell"
+        *ngFor="let date of week"
+        [class.empty-cell]="!date"
+        [class.disabled-day]="isWeekend(date)"
+        [class.custom-holiday]="isCustomHoliday(date)"
+        [class.selected-date-red]="isSelected(date) && selectionPercentage < 50"
+        [class.selected-date-yellow]="
+          isSelected(date) &&
+          selectionPercentage >= 50 &&
+          selectionPercentage < 60
+        "
+        [class.selected-date-green]="
+          isSelected(date) && selectionPercentage >= 60
+        "
+        (click)="onDateClick(date, $event)"
+      >
+        <span *ngIf="date">{{ date.getDate() }}</span>
+      </div>
+    </div>
+  </div>
+  <div class="submit-button-container">
+    <div *ngIf="selectionPercentage !== null" class="percentage-label">
+      Selected ({{ selectedTab | titlecase }}): {{ selectionPercentage }}%
+    </div>
+    <button (click)="onSubmit()">Submit</button>
+  </div>
+</div>
+<style>
+    .tab-navigation {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 1rem;
+    }
+    .tab-button {
+      flex: 1;
+      padding: 0.6rem;
+      background-color: #eee;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .active-tab {
+      background-color: #007bff;
+      color: white;
+    }
+    .calendar-container {
+    max-width: 500px;
+    margin: 2rem auto;
+    padding: 1rem;
+    background: #ffffff;
+    border-radius: 1rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    }
+    .nav-button {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 0.4rem 0.8rem;
+    border-radius: 5px;
+    cursor: pointer;
+    }
+    .month-label {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #333;
+    }
+    .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.4rem;
+    }
+    .calendar-day-name {
+    text-align: center;
+    font-weight: bold;
+    color: #444;
+    margin-bottom: 0.5rem;
+    }
+    .calendar-day {
+    display: contents;
+    }
+    .calendar-cell {
+    height: 3rem;
+    text-align: center;
+    line-height: 3rem;
+    border-radius: 6px;
+    background-color: #f0f0f0;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    }
+    .calendar-cell:hover {
+    background-color: #d6e4ff;
+    }
+    .empty-cell {
+    background-color: transparent;
+    cursor: default;
+    }
+    .selected-date-red {
+    background-color: #ff4c4c !important; /* Red */
+    color: white;
+  }
+  .selected-date-yellow {
+    background-color: #f4c542 !important; /* Yellow */
+    color: white;
+  }
+  .selected-date-green {
+    background-color: #3cb371 !important; /* Green */
+    color: white;
+  }
+  .disabled-day {
+    background-color: #e0e0e0;  /* Light gray background for disabled days */
+    color: #aaa;  /* Light text color */
+    cursor: not-allowed;  /* Disabled pointer cursor */
+    pointer-events: none;  /*Prevent interaction */
+    opacity: 0.6;  /* Dimmed effect */
+  }
+    .submit-button-container {
+    margin-top: 1rem;
+    text-align: center;
+    }
+    .submit-button-container button {
+    background-color: #28a745;
+    color: white;
+    padding: 0.6rem 1.2rem;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1rem;
+    }
+    .submit-button-container button:hover {
+    background-color: #218838;
+    }
+    .percentage-label {
+    margin-bottom: 1rem;
+    font-weight: bold;
+    color: #555;
+    }
+
+    .toggle-holiday-container {
+      text-align: center;
+      margin: 1rem 0;
+    }
+    .holiday-button {
+      background-color: #ffc107;
+      color: #333;
+      border: none;
+      padding: 0.4rem 0.8rem;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .holiday-button:hover {
+      background-color: #e0a800;
+    }
+    .custom-holiday {
+      background-color: #e0e0e0;  /* Same background as disabled weekend */
+      color: #aaa;  /* Light text, like disabled weekends */
+      cursor: not-allowed;  /* Make it unclickable */
+      opacity: 0.6;  /* Dimmed effect */
+    }
+</style>
